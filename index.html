@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Frankie">
+<meta name="theme-color" content="#1a1a2e">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐰</text></svg>">
+<link rel="manifest" href="manifest.json">
+<title>Frankie's Verzorging</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: #f0f2f5;
+  color: #333;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.header {
+  background: #1a1a2e;
+  padding: 18px 20px 14px;
+  text-align: center;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.header h1 { color: #fff; font-size: 22px; font-weight: 700; }
+.header p { color: #aaa; font-size: 13px; margin-top: 2px; }
+
+.date-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #fff;
+  padding: 10px 16px;
+  border-bottom: 1px solid #e0e0e0;
+  position: sticky;
+  top: 54px;
+  z-index: 99;
+}
+.date-btn {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  background: #f0f2f5;
+  border: none;
+  font-size: 20px;
+  font-weight: bold;
+  color: #333;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.date-btn:active { background: #ddd; }
+.date-center { text-align: center; }
+.date-text { font-size: 16px; font-weight: 600; text-transform: capitalize; }
+.today-link { font-size: 12px; color: #2196F3; cursor: pointer; margin-top: 2px; display: none; }
+.today-link.visible { display: block; }
+
+.progress-container {
+  background: #fff;
+  padding: 10px 20px 12px;
+  border-bottom: 1px solid #e0e0e0;
+}
+.progress-bar {
+  height: 8px;
+  background: #e0e0e0;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: #4CAF50;
+  border-radius: 4px;
+  transition: width 0.3s ease;
+}
+.progress-text { font-size: 12px; color: #666; margin-top: 4px; text-align: center; }
+
+.content { padding: 16px; max-width: 600px; margin: 0 auto; }
+
+.section-title {
+  font-size: 18px;
+  font-weight: 700;
+  margin: 8px 0 12px;
+}
+
+.med-card {
+  background: #fff;
+  border-radius: 12px;
+  margin-bottom: 12px;
+  border-left: 4px solid #ccc;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+.med-header {
+  padding: 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.med-header:active { background: #f8f8f8; }
+.med-icon { font-size: 28px; flex-shrink: 0; }
+.med-title-col { flex: 1; }
+.med-name { font-size: 16px; font-weight: 700; }
+.med-name.done { color: #4CAF50; }
+.med-dose { font-size: 13px; color: #666; margin-top: 2px; }
+.expand-icon { font-size: 12px; color: #999; }
+
+.med-details {
+  padding: 10px 14px;
+  background: #fafafa;
+  border-top: 1px solid #eee;
+  display: none;
+}
+.med-details.open { display: block; }
+.detail-row { font-size: 13px; color: #666; margin-bottom: 4px; }
+.detail-row strong { color: #666; }
+.detail-row span { color: #333; font-weight: normal; }
+
+.times-row {
+  padding: 0 14px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.time-chip {
+  padding: 8px 14px;
+  border-radius: 20px;
+  background: #f0f2f5;
+  border: 1px solid #ddd;
+  font-size: 14px;
+  font-weight: 600;
+  color: #555;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  user-select: none;
+}
+.time-chip:active { transform: scale(0.95); }
+.time-chip.checked {
+  color: #fff;
+  border-color: transparent;
+}
+
+.care-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+  transition: background 0.15s;
+}
+.care-card:active { background: #f5f5f5; }
+.care-card.done { background: #f0faf0; }
+.care-icon { font-size: 24px; flex-shrink: 0; }
+.care-info { flex: 1; }
+.care-name { font-size: 15px; font-weight: 600; }
+.care-name.done { color: #4CAF50; }
+.care-instructions { font-size: 12px; color: #888; margin-top: 2px; }
+.checkbox {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  border: 2px solid #ccc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.15s;
+}
+.checkbox.checked {
+  background: #4CAF50;
+  border-color: #4CAF50;
+  color: #fff;
+  font-weight: bold;
+}
+
+.info-card {
+  background: #fff3e0;
+  border-radius: 12px;
+  padding: 16px;
+  margin-top: 8px;
+  border-left: 4px solid #FF9800;
+  margin-bottom: 40px;
+}
+.info-title { font-size: 16px; font-weight: 700; color: #e65100; margin-bottom: 8px; }
+.info-text { font-size: 13px; color: #555; line-height: 1.5; margin-bottom: 8px; }
+.info-text a { color: #e65100; text-decoration: underline; }
+
+.empty-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 20px;
+  text-align: center;
+  color: #999;
+  margin-bottom: 12px;
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Frankie's Verzorging</h1>
+  <p>E. cuniculi behandeling</p>
+</div>
+
+<div class="date-nav">
+  <button class="date-btn" id="prevDay">&lt;</button>
+  <div class="date-center">
+    <div class="date-text" id="dateDisplay"></div>
+    <div class="today-link" id="todayLink" onclick="goToday()">Naar vandaag</div>
+  </div>
+  <button class="date-btn" id="nextDay">&gt;</button>
+</div>
+
+<div class="progress-container">
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  <div class="progress-text" id="progressText"></div>
+</div>
+
+<div class="content" id="content"></div>
+
+<script>
+const MEDICATIONS = [
+  {
+    id: 'dwangvoeding',
+    name: 'Dwangvoeding',
+    product: 'RodiCare Instant',
+    dose: '30 ml per keer',
+    frequency: '4x per dag',
+    times: ['08:00', '12:00', '17:00', '21:00'],
+    instructions: 'Toedienen via spuitje. Omschudden voor gebruik.',
+    duration: 'Tot Frankie zelf eet',
+    color: '#FF9800',
+    icon: '🥕',
+    startDate: '2026-05-16',
+  },
+  {
+    id: 'antibiotica',
+    name: 'Antibiotica TMPS',
+    product: 'Trimethoprim/Sulfadiazine',
+    dose: '0,6 ml per keer',
+    frequency: '2x per dag',
+    times: ['09:00', '21:00'],
+    instructions: 'Omschudden voor gebruik. Na openen 1 maand houdbaar.',
+    duration: '7 dagen (t/m 22 mei)',
+    color: '#F44336',
+    icon: '💊',
+    startDate: '2026-05-16',
+    endDate: '2026-05-22',
+  },
+  {
+    id: 'oogzalf',
+    name: 'Oogzalf rechteroog',
+    product: 'Chloramfenicol POS 1%',
+    dose: 'Druppel in rechteroog',
+    frequency: '4-6x per dag',
+    times: ['08:00', '11:00', '14:00', '17:00', '20:00'],
+    instructions: 'Rechteroog druppelen zolang Frankie op zijn zij ligt.',
+    duration: 'Zolang hij op zijn zij ligt',
+    color: '#2196F3',
+    icon: '👁️',
+    startDate: '2026-05-16',
+  },
+  {
+    id: 'panacur',
+    name: 'Panacur',
+    product: 'Fenbendazol 2,5%',
+    dose: '1,6 ml',
+    frequency: '1x per dag',
+    times: ['09:00'],
+    instructions: 'Tegen E. cuniculi. Kuur van 28 dagen totaal. Gestart op 15 mei.',
+    duration: '28 dagen (gestart 15 mei, t/m 11 juni)',
+    color: '#4CAF50',
+    icon: '🦠',
+    startDate: '2026-05-15',
+    endDate: '2026-06-11',
+  },
+  {
+    id: 'metaxx',
+    name: 'Metaxx (pijnstiller)',
+    product: 'Meloxicam 1,5 mg/ml',
+    dose: '0,65 ml per keer',
+    frequency: '2x per dag',
+    times: ['09:00', '21:00'],
+    instructions: 'Pijnstiller en ontstekingsremmer. Omschudden voor gebruik.',
+    duration: '7 dagen (t/m 23 mei)',
+    color: '#9C27B0',
+    icon: '💜',
+    startDate: '2026-05-17',
+    endDate: '2026-05-23',
+  },
+  {
+    id: 'maagdarm',
+    name: 'Maagdarmmedicatie',
+    product: 'Cisapride/Metoclopramide',
+    dose: '1,9 ml per keer',
+    frequency: '2x per dag',
+    times: ['09:00', '21:00'],
+    instructions: 'Bevordert maagdarmwerking. Omschudden voor gebruik. Na openen 6 maanden houdbaar.',
+    duration: '5 dagen (t/m 20 mei)',
+    color: '#00BCD4',
+    icon: '🩺',
+    startDate: '2026-05-16',
+    endDate: '2026-05-20',
+  },
+];
+
+const CARE_TASKS = [
+  { id: 'vacht', name: 'Vacht schoonhouden', icon: '🧹', instructions: 'Controleer op urinebrand en houd de vacht schoon om infecties te voorkomen.' },
+  { id: 'water', name: 'Water aanbieden', icon: '💧', instructions: 'Flesje of bakje water aanbieden naast de dwangvoeding.' },
+  { id: 'eten', name: 'Eigen eten aanbieden', icon: '🥬', instructions: 'Hooi en groenten aanbieden - kijk of Frankie zelf wil eten.' },
+  { id: 'temperatuur', name: 'Temperatuur checken', icon: '🌡️', instructions: 'Frankie binnen en warm houden. Voorkom onderkoeling.' },
+];
+
+let selectedDate = getDateString(new Date());
+let checkedItems = {};
+let expandedMed = null;
+
+function getDateString(d) {
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+
+function formatDateDutch(ds) {
+  const days = ['zondag','maandag','dinsdag','woensdag','donderdag','vrijdag','zaterdag'];
+  const months = ['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'];
+  const d = new Date(ds + 'T12:00:00');
+  return days[d.getDay()] + ' ' + d.getDate() + ' ' + months[d.getMonth()];
+}
+
+function isActive(med, ds) {
+  if (med.startDate && ds < med.startDate) return false;
+  if (med.endDate && ds > med.endDate) return false;
+  return true;
+}
+
+function loadChecks() {
+  try {
+    const s = localStorage.getItem('frankie_' + selectedDate);
+    checkedItems = s ? JSON.parse(s) : {};
+  } catch { checkedItems = {}; }
+}
+
+function saveChecks() {
+  localStorage.setItem('frankie_' + selectedDate, JSON.stringify(checkedItems));
+}
+
+function toggleCheck(key) {
+  checkedItems[key] = !checkedItems[key];
+  saveChecks();
+  render();
+}
+
+function toggleExpand(id) {
+  expandedMed = expandedMed === id ? null : id;
+  render();
+}
+
+function changeDate(offset) {
+  const d = new Date(selectedDate + 'T12:00:00');
+  d.setDate(d.getDate() + offset);
+  selectedDate = getDateString(d);
+  expandedMed = null;
+  loadChecks();
+  render();
+}
+
+function goToday() {
+  selectedDate = getDateString(new Date());
+  expandedMed = null;
+  loadChecks();
+  render();
+}
+
+function render() {
+  const isToday = selectedDate === getDateString(new Date());
+  document.getElementById('dateDisplay').textContent = formatDateDutch(selectedDate);
+  const tl = document.getElementById('todayLink');
+  tl.classList.toggle('visible', !isToday);
+
+  const activeMeds = MEDICATIONS.filter(m => isActive(m, selectedDate));
+
+  let totalChecks = activeMeds.reduce((s, m) => s + m.times.length, 0) + CARE_TASKS.length;
+  let doneChecks = activeMeds.reduce((s, m) => s + m.times.filter((_,i) => checkedItems[m.id+'_'+i]).length, 0)
+    + CARE_TASKS.filter(t => checkedItems[t.id]).length;
+  let pct = totalChecks > 0 ? Math.round(doneChecks / totalChecks * 100) : 0;
+
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressText').textContent = doneChecks + '/' + totalChecks + ' taken gedaan (' + pct + '%)';
+
+  let html = '<h2 class="section-title">Medicatie</h2>';
+
+  if (activeMeds.length === 0) {
+    html += '<div class="empty-card">Geen actieve medicatie op deze dag</div>';
+  }
+
+  activeMeds.forEach(med => {
+    const allDone = med.times.every((_,i) => checkedItems[med.id+'_'+i]);
+    const isExp = expandedMed === med.id;
+
+    html += '<div class="med-card" style="border-left-color:'+med.color+'">';
+    html += '<div class="med-header" onclick="toggleExpand(\''+med.id+'\')">';
+    html += '<span class="med-icon">'+med.icon+'</span>';
+    html += '<div class="med-title-col">';
+    html += '<div class="med-name'+(allDone?' done':'')+'">'+med.name+(allDone?' ✓':'')+'</div>';
+    html += '<div class="med-dose">'+med.dose+' — '+med.frequency+'</div>';
+    html += '</div>';
+    html += '<span class="expand-icon">'+(isExp?'▲':'▼')+'</span>';
+    html += '</div>';
+
+    html += '<div class="med-details'+(isExp?' open':'')+'">';
+    html += '<div class="detail-row"><strong>Product: </strong><span>'+med.product+'</span></div>';
+    html += '<div class="detail-row"><strong>Duur: </strong><span>'+med.duration+'</span></div>';
+    html += '<div class="detail-row"><strong>Instructie: </strong><span>'+med.instructions+'</span></div>';
+    html += '</div>';
+
+    html += '<div class="times-row">';
+    med.times.forEach((t, i) => {
+      const key = med.id+'_'+i;
+      const chk = checkedItems[key];
+      html += '<div class="time-chip'+(chk?' checked':'')+'" style="'+(chk?'background:'+med.color+';border-color:'+med.color:'')+'" onclick="toggleCheck(\''+key+'\')">'+
+        (chk?'✓ ':'')+t+'</div>';
+    });
+    html += '</div></div>';
+  });
+
+  html += '<h2 class="section-title">Dagelijkse verzorging</h2>';
+
+  CARE_TASKS.forEach(task => {
+    const chk = checkedItems[task.id];
+    html += '<div class="care-card'+(chk?' done':'')+'" onclick="toggleCheck(\''+task.id+'\')">';
+    html += '<span class="care-icon">'+task.icon+'</span>';
+    html += '<div class="care-info"><div class="care-name'+(chk?' done':'')+'">'+task.name+'</div>';
+    html += '<div class="care-instructions">'+task.instructions+'</div></div>';
+    html += '<div class="checkbox'+(chk?' checked':'')+'">'+(chk?'✓':'')+'</div>';
+    html += '</div>';
+  });
+
+  html += '<div class="info-card">';
+  html += '<div class="info-title">Belangrijk</div>';
+  html += '<div class="info-text">Frankie binnen gehuisvest houden om te monitoren en onderkoeling te voorkomen. Hij kan zichzelf momenteel niet verzorgen.</div>';
+  html += '<div class="info-text">Bij vragen, onvoldoende verbetering of verslechtering:<br><a href="tel:020-4161435">Dierenkliniek IJburglaan: 020-4161435</a></div>';
+  html += '</div>';
+
+  document.getElementById('content').innerHTML = html;
+}
+
+document.getElementById('prevDay').addEventListener('click', () => changeDate(-1));
+document.getElementById('nextDay').addEventListener('click', () => changeDate(1));
+
+loadChecks();
+render();
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
